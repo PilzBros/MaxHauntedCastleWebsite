@@ -14,6 +14,18 @@ Rules:
     links on the pages of that host ("/img/a.gif") go to the same folder
     ("/korea/img/a.gif"). [site] host_origin gives the start of the Wayback
     links for such a host (default: "http://www." + host).
+  - A second host in original_hosts with no host_prefix keeps its paths at
+    the root. Its [download] scope path tells which pages are from that
+    host: with scope "microsoft.com/games/zoo2", the page "/games/zoo2/a.asp"
+    is from microsoft.com and the other pages are from the first host.
+  - [site] moved_hosts lists hosts that served the same site at other times
+    (the site moved from host to host). Their pages have the same paths as
+    the pages of the first host, so a moved host does not own its [download]
+    scope folder (the rule above does not apply to it).
+  - [site] path_alias puts the pages of a copy of a folder on the pages of
+    the main folder: [["dev.example.com/copy/", "/main/"]] gives
+    "/copy/a.html" the path "/main/a.html". Thus the captures of the copy
+    are versions of the main page. The "from" part ignores case.
   - When [site] case_insensitive is true, the path is in lowercase. Use this
     for sites from servers that did not look at the case of a path (IIS).
     The old pages link to "/Games/x/" and "/games/X/" for the same file.
@@ -48,6 +60,10 @@ class SitePaths:
         self.host_origin = {h: "http://www." + h for h in self.host_prefix}
         self.host_origin.update({norm_host(k): v.rstrip("/")
                                  for k, v in s.get("host_origin", {}).items()})
+        self.alias = []
+        for frm, to in s.get("path_alias", []):
+            h, _, p = frm.partition("/")
+            self.alias.append((norm_host(h), "/" + p.strip("/"), "/" + to.strip("/")))
         self.ci = bool(s.get("case_insensitive", False))
         self.ignore = {x.lower() for x in s.get("ignore_query", [])}
         d = site["download"]
@@ -56,6 +72,15 @@ class SitePaths:
             h, _, p = sc.partition("/")
             self.scopes.append((norm_host(h), ("/" + p) if p else ""))
         self.exclude = [re.compile(x) for x in d["exclude"]]
+        self.moved = {norm_host(h) for h in s.get("moved_hosts", [])}
+        # (lowercase scope path, host) of the other hosts at the root.
+        self.path_hosts = sorted(
+            {(sp.lower(), sh) for sh, sp in self.scopes
+             if sp and sh != main and sh in self.hosts and sh not in self.host_prefix
+             and sh not in self.moved},
+            key=lambda x: -len(x[0]))
+        for _sp, sh in self.path_hosts:
+            self.host_origin.setdefault(sh, "http://www." + sh)
 
     # ---- scope -----------------------------------------------------------
     def own_host(self, host):
@@ -89,6 +114,11 @@ class SitePaths:
         if not path.startswith("/"):
             path = "/" + path
         host = norm_host(host)
+        for ah, frm, to in self.alias:
+            low = path.lower()
+            if host == ah and (low == frm.lower() or low.startswith(frm.lower() + "/")):
+                path = to + path[len(frm):]
+                break
         if host in self.host_prefix:
             path = self.host_prefix[host] + path
         if self.ci:
@@ -115,6 +145,10 @@ class SitePaths:
                 if best is None or len(prefix) > len(self.host_prefix[best]):
                     best = host
         if best is None:
+            lp = path.lower()
+            for sp, sh in self.path_hosts:
+                if lp == sp or lp.startswith(sp.rstrip("/") + "/"):
+                    return self.host_origin[sh], path
             return self.origin, path
         return self.host_origin[best], path[len(self.host_prefix[best]):] or "/"
 

@@ -14,10 +14,16 @@ each page:
      fit, and a text that is still too long is cut. A spacer image (a name
      such as clear.gif or spacer.gif, or a width or a height of 2 pixels or
      less) and a thin image with no alt text (less than 16 pixels) get a
-     transparent placeholder with no box.
+     transparent placeholder with no box. [placeholders] spacers lists more
+     file names of spacer images, for example ["P2.gif"] (no case).
   2. The tag gets a title, when it has no title, so that a visitor can see that
      the image was not archived.
-  3. Each page with images gets a small script. When a script of the old page
+  3. When [placeholders] flash = true: each Flash movie (<object> or
+     <embed>) whose .swf file is not in the build output becomes a box of the
+     same size with the text "Flash movie not archived" and the file name.
+     Without it, the Flash player shows a large error panel in its place.
+     The archive notice and MISSING.md still tell about the file.
+  4. Each page with images gets a small script. When a script of the old page
      changes an image to a file that is not there (a rollover), the script
      shows the same kind of placeholder. Without JavaScript, step 1 still
      works.
@@ -50,6 +56,10 @@ BASE_RE = re.compile(r"""<base\s+href\s*=\s*["']([^"']+)["']""", re.IGNORECASE)
 SPACER_RE = re.compile(r"(?:^|[/_-])(clear|spacer|space|pixel|pix|blank|dot|trans|transparent|shim|1x1)"
                        r"[\w-]*\.(gif|png|jpe?g)$", re.IGNORECASE)
 TITLE = "This image was not archived"
+FLASH_TITLE = "This Flash movie was not archived"
+OBJECT_RE = re.compile(r"<object\b[^<>]*>.*?</object\s*>", re.IGNORECASE | re.DOTALL)
+EMBED_RE = re.compile(r"<embed\b[^<>]*>(?:\s*</embed\s*>)?", re.IGNORECASE)
+PARAM_RE = re.compile(r"<param\b[^<>]*>", re.IGNORECASE)
 
 
 def attrs(tag):
@@ -113,7 +123,43 @@ def script(colours):
             % dict(c, title=TITLE))
 
 
-def process(site, path, rel, colours, check, stats):
+def movie_src(tag):
+    """The .swf address of an <object> or <embed> block, or ""."""
+    first = re.match(r"<[^<>]*>", tag).group(0)
+    a = attrs(first)
+    cands = [a.get("src", ""), a.get("data", "")]
+    for p in PARAM_RE.findall(tag):
+        pa = attrs(p)
+        if pa.get("name", "").lower() in ("movie", "src"):
+            cands.insert(0, pa.get("value", ""))
+    for e in EMBED_RE.findall(tag):
+        cands.append(attrs(e).get("src", ""))
+    for c in cands:
+        c = c.strip()
+        if c.split("?", 1)[0].split("#", 1)[0].lower().endswith(".swf"):
+            return c
+    return ""
+
+
+def flash_box(tag, src, colours):
+    """An <img> placeholder with the size of the Flash block."""
+    a = attrs(re.match(r"<[^<>]*>", tag).group(0))
+    if not (size(a.get("width")) and size(a.get("height"))):
+        for e in EMBED_RE.findall(tag):
+            ea = attrs(e)
+            if size(ea.get("width")) and size(ea.get("height")):
+                a = ea
+                break
+    w, h = size(a.get("width")), size(a.get("height"))
+    name = posixpath.basename(src.split("?", 1)[0].split("#", 1)[0])
+    label = "Flash movie not archived: %s" % name
+    return ('<img src="%s"%s%s alt="%s" title="%s">' % (
+        svg(w, h, label, colours, False),
+        ' width="%d"' % w if w else "", ' height="%d"' % h if h else "",
+        html.escape(label, quote=True), FLASH_TITLE))
+
+
+def process(site, path, rel, colours, check, stats, flash=False, spacers=()):
     text = read(path)
     if is_redirect_shim(text):
         return "skipped-redirect-page"
@@ -137,8 +183,8 @@ def process(site, path, rel, colours, check, stats):
             return tag
         w, h = size(a.get("width")), size(a.get("height"))
         name = posixpath.basename(src.split("?", 1)[0].split("#", 1)[0])
-        spacer = bool(SPACER_RE.search(name)) or (w is not None and w <= 2) or \
-            (h is not None and h <= 2)
+        spacer = bool(SPACER_RE.search(name)) or name.lower() in spacers or \
+            (w is not None and w <= 2) or (h is not None and h <= 2)
         new_src = svg(w, h, a.get("alt", "").strip(), colours, spacer)
         stats["spacers" if spacer else "images"] += 1
         out = SRC_RE.sub(lambda s: s.group(1) + '"' + new_src + '"', tag, count=1)
@@ -146,7 +192,24 @@ def process(site, path, rel, colours, check, stats):
             out = out[:-1].rstrip("/").rstrip() + ' title="%s">' % TITLE
         return out
 
-    new = IMG_RE.sub(fix, BLOCK_RE.sub("", text))
+    def missing(src):
+        if not src or is_inert(src) or is_external(src):
+            return False
+        fs, _target = resolve_internal(public, src_rel, src)
+        return not fs or fs == "ESCAPE"
+
+    def fix_flash(mm):
+        tag = mm.group(0)
+        src = movie_src(tag)
+        if not src or not missing(src):
+            return tag
+        stats["flash"] += 1
+        return flash_box(tag, src, colours)
+
+    new = BLOCK_RE.sub("", text)
+    if flash:
+        new = EMBED_RE.sub(fix_flash, OBJECT_RE.sub(fix_flash, new))
+    new = IMG_RE.sub(fix, new)
     if IMG_RE.search(new):
         hm = HEAD_RE.search(new)
         at = hm.end() if hm else 0
@@ -169,14 +232,17 @@ def main():
     t = site["theme"]
     colours = {"fill": cfg["fill"] or t["body_bg"], "border": cfg["border"] or t["accent"],
                "text": cfg["text"] or t["body_fg"]}
-    counts, stats = {}, {"images": 0, "spacers": 0}
+    counts, stats = {}, {"images": 0, "spacers": 0, "flash": 0}
+    spacers = {x.lower() for x in cfg.get("spacers", [])}
     for path, rel in pages(site.public):
         if os.path.basename(path) == "404.html":
             continue
-        count(counts, process(site, path, rel, colours, args.check, stats))
+        count(counts, process(site, path, rel, colours, args.check, stats, cfg["flash"], spacers))
     report("placeholders", "checked" if args.check else "processed", counts)
     print("  images with a placeholder: %d, spacer images made transparent: %d"
           % (stats["images"], stats["spacers"]))
+    if cfg["flash"]:
+        print("  Flash movies with a placeholder: %d" % stats["flash"])
 
 
 if __name__ == "__main__":

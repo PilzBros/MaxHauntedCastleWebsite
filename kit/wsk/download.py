@@ -39,10 +39,14 @@ Usage:
     bash kit/wsk download <site> --mime any             # all files
     bash kit/wsk download <site> --status 200,301,302   # also redirect captures
     bash kit/wsk download <site> --prefix /help/ --from 2002 --to 2003 --limit 50
+    bash kit/wsk download <site> --to 2011 --newest 1        # first the latest capture of each page
+    bash kit/wsk download <site> --substitute          # all captures of the [substitute] hosts
 
 The rows of cdx/requisites.cdx (see the requisites tool) are downloaded too,
 also when they are outside [download] scope. With --external, the tool
-downloads only the rows of cdx/external.cdx (files on other hosts).
+downloads only the rows of cdx/external.cdx (files on other hosts). With
+--substitute, the tool downloads only the rows of the [substitute] hosts (a
+sister site with the same paths), all files and pages by default.
 """
 import argparse
 import base64
@@ -78,8 +82,14 @@ def in_scope(original, scopes):
     return False
 
 
+def on_hosts(original, hosts):
+    host = norm_host(urllib.parse.urlsplit(original).hostname)
+    return any(host == h or host.endswith("." + h) for h in hosts)
+
+
 def plan(site, args, done):
     scopes = site["download"]["scope"] or site["site"]["original_hosts"]
+    subs = [norm_host(h) for h in site["substitute"]["hosts"]]
     exclude = [re.compile(x) for x in site["download"]["exclude"]]
     statuses = set(args.status.split(","))
     t_from = (args.date_from or "").ljust(14, "0") if args.date_from else ""
@@ -87,7 +97,7 @@ def plan(site, args, done):
     requisites = cdx.requisite_originals(site)   # outside scope, used by the pages
     if args.external:
         requisites = cdx.requisite_originals(site, "external")
-    seen, jobs = set(), []
+    seen, jobs, cands = set(), [], []
     rows = sorted(cdx.load_rows(site, args.external), key=lambda r: (r["urlkey"], r["timestamp"]))
     for r in rows:
         if r["statuscode"] not in statuses:
@@ -99,16 +109,31 @@ def plan(site, args, done):
         if args.external:
             if r["original"] not in requisites:
                 continue
+        elif getattr(args, "substitute", False):
+            if not on_hosts(r["original"], subs):
+                continue
         elif not in_scope(r["original"], scopes) and r["original"] not in requisites:
             continue
         if args.prefix and not (urllib.parse.urlsplit(r["original"]).path or "/").startswith(args.prefix):
             continue
-        if any(x.search(r["original"]) for x in exclude):
+        if not getattr(args, "substitute", False) and any(x.search(r["original"]) for x in exclude):
             continue
         key = (r["urlkey"], r["digest"], r["statuscode"][:1])
         if key in seen:
             continue
         seen.add(key)
+        cands.append((key, r))
+    newest = getattr(args, "newest", 0) or 0
+    if newest:
+        # Only the newest N distinct captures of each address. The rows are in
+        # time order, so these are the last N candidates of each urlkey.
+        count, keep = {}, []
+        for key, r in reversed(cands):
+            count[r["urlkey"]] = count.get(r["urlkey"], 0) + 1
+            if count[r["urlkey"]] <= newest:
+                keep.append((key, r))
+        cands = keep[::-1]
+    for key, r in cands:
         if key in done:
             continue
         jobs.append({"url": WB % (r["timestamp"], r["original"]),
@@ -172,14 +197,22 @@ def main():
     ap.add_argument("--from", dest="date_from", default=None, help="first capture time (YYYY[MMDD...])")
     ap.add_argument("--to", dest="date_to", default=None, help="last capture time (YYYY[MMDD...])")
     ap.add_argument("--limit", type=int, default=0, help="download at most this many")
+    ap.add_argument("--newest", type=int, default=0,
+                    help="only the newest N distinct captures of each address (0: all)")
     ap.add_argument("--dry-run", action="store_true", help="show the plan, download nothing")
     ap.add_argument("--skip-test", action="store_true", help="do not test the lanes first")
     ap.add_argument("--external", action="store_true",
                     help="only the files in cdx/external.cdx (see the requisites tool)")
+    ap.add_argument("--substitute", action="store_true",
+                    help="only the captures of the [substitute] hosts (all MIME types by default)")
     args = ap.parse_args()
     site = config.Site(config.site_dir(args.site))
     if args.external and args.mime == "text/html":
         args.mime = "any"        # downloads are files, not pages
+    if args.substitute and args.mime == "text/html" and "--mime" not in sys.argv:
+        args.mime = "any"        # keep the full sister site
+    if args.substitute and not site["substitute"]["hosts"]:
+        sys.exit("download: no [substitute] hosts in site.toml.")
     if not cdx.site_cdx_files(site):
         sys.exit("download: no CDX index in %s/cdx. Run the cdx tool first." % site.dir)
     sdir = store.site_root(store.root(args.store), site.id)

@@ -7,7 +7,8 @@ gives the other files. It reads the fetch log of the raw store and writes:
      files that the server sent as text/html but that have no HTML): the
      latest capture of each address from the official dates goes to
      static/<path>. When the official dates have no capture, the latest
-     capture goes there.
+     capture goes there. A file that the archive has only with a query
+     string ("nav.swf?clue=2") goes to static/<path> too.
   2. Pages with a query string ("list.asp?page=2"): the latest real capture
      goes to static/<path>__<query>.html (sitepaths.query_file). The build
      (localize) changes the links to these files.
@@ -18,6 +19,14 @@ gives the other files. It reads the fetch log of the raw store and writes:
   4. sites/<site>/manifest.json: for each file in static/ that this tool
      wrote, the original address, the capture time and the SHA-256. It also
      has the query pages and the old-version files, for the build.
+  5. Substitute files: [substitute] hosts names sister sites that used the
+     same paths (for example a European site from the same agency). When a
+     page uses a file that the original hosts do not have, and a substitute
+     host has a file at the same path, that file goes to static/<path>. Its
+     manifest entry has "substitute": true, its real original address and
+     "substitute_for" (the address that the page used). The tool writes the
+     list of these files in a block of MISSING.md, between
+     "<!-- substitutes:start -->" and "<!-- substitutes:end -->".
 
 A second run replaces the files that the first run wrote (manifest.json lists
 them). It does not touch other files in static/.
@@ -38,6 +47,7 @@ import shutil
 import urllib.parse
 
 from wsk import cdx, config, sitepaths, store
+from wsk.gaps import put_block
 from wsk.html_util import is_html_bytes
 from wsk.make_versions import is_real
 
@@ -46,6 +56,11 @@ REF_RE = re.compile(
     re.IGNORECASE)
 EMPTY_SHA256 = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
 WB_RE = re.compile(r"https?://web\.archive\.org/web/(\d{14})[a-z_]*/(.*)$")
+# File names in quotes, also in scripts (rollover images, pop-up windows).
+QUOTED_FILE_RE = re.compile(
+    r"""["']([^"'\s<>()]+\.(?:gif|jpe?g|png|bmp|ico|swf|dcr|dir|js|css|mid|midi|wav|au|aiff?|mp3|class))["']""",
+    re.IGNORECASE)
+SUB_START, SUB_END = "<!-- substitutes:start -->", "<!-- substitutes:end -->"
 
 
 def real_address(rec):
@@ -62,7 +77,7 @@ def load_records(site, sdir, sp):
     """Every stored 200 capture of the site, by kind: (assets, query pages).
     Each value: {site path: [record, ...]} with record["_ts"], ["_original"]."""
     req_keys = {_key(u) for u in cdx.requisite_originals(site)}
-    assets, queries = {}, {}
+    assets, queries, query_assets = {}, {}, {}
     for rec in store.read_log(sdir):
         if rec.get("kind") != "capture" or rec.get("status") != 200 or not rec.get("stored"):
             continue
@@ -86,9 +101,90 @@ def load_records(site, sdir, sp):
         if html:
             if query:
                 queries.setdefault((path, query), []).append(r)
-        elif not query and not path.endswith("/"):
-            assets.setdefault(path, []).append(r)
+        elif not path.endswith("/"):
+            (query_assets if query else assets).setdefault(path, []).append(r)
+    # A file that the archive has only with a query string ("nav.swf?clue=2")
+    # goes to its path without the query. The browser sends the query to the
+    # static file and gets the same file. When the archive also has the path
+    # without a query, only those captures are used.
+    for path, recs in query_assets.items():
+        assets.setdefault(path, recs)
     return assets, queries
+
+
+def substitute_records(site, sdir, sp):
+    """Files of the [substitute] hosts, at the path that they have on our
+    site: {site path: [record, ...]}. Pages and query addresses are not used."""
+    hosts = {sitepaths.norm_host(h) for h in site["substitute"]["hosts"]}
+    mains = site["site"]["original_hosts"]
+    if not hosts or not mains:
+        return {}
+    main = sitepaths.norm_host(mains[0])
+    out = {}
+    for rec in store.read_log(sdir):
+        if rec.get("kind") != "capture" or rec.get("status") != 200 or not rec.get("stored"):
+            continue
+        if rec.get("sha256") == EMPTY_SHA256 or rec.get("bytes") == 0:
+            continue
+        original, ts = real_address(rec)
+        p = urllib.parse.urlsplit(original)
+        host = sitepaths.norm_host(p.hostname)
+        if not any(host == h or host.endswith("." + h) for h in hosts) or p.query:
+            continue
+        if not sp.in_scope(main, p.path or "/", "http://www.%s%s" % (main, p.path or "/")):
+            continue
+        path = sp.norm_path(main, p.path or "/")
+        if path.endswith("/"):
+            continue
+        if str(rec.get("mimetype", "")).startswith("text/html"):
+            with open(os.path.join(sdir, rec["stored"]), "rb") as fh:
+                if is_html_bytes(fh.read(8192)):
+                    continue
+        out.setdefault(path, []).append(dict(rec, _ts=ts, _original=original))
+    return out
+
+
+def used_paths(sp, sources):
+    """Site paths of the files that the sources use. sources: (bytes, original URL)."""
+    out = set()
+    for data, original in sources:
+        text = data.decode("latin-1")
+        refs = set(refs_of(data)) | {m.group(1) for m in QUOTED_FILE_RE.finditer(text)}
+        for ref in refs:
+            if not ref or ref.startswith(("#", "mailto:", "javascript:", "data:")):
+                continue
+            res = sp.site_path(urllib.parse.urljoin(original, ref))
+            if res is not None and not res[1]:
+                out.add(res[0])
+    return out
+
+
+def substitutes_block(site, subs):
+    """The MISSING.md block that lists the substitute files."""
+    hosts = ", ".join("`%s`" % h for h in site["substitute"]["hosts"])
+    mains = ", ".join("`%s`" % h for h in site["site"]["original_hosts"])
+    lines = [SUB_START + " (the place tool writes this block; do not edit it)", "",
+             "## Files from a sister site (substitutes)", ""]
+    note = site["substitute"]["note"].strip()
+    lines.append(note or (
+        "The Internet Archive does not have these files from %s. The sister site %s "
+        "used a file with the same name at the same path. Thus, this site shows the file "
+        "from the sister site. The original file was possibly different. In "
+        "`manifest.json`, each of these files has `\"substitute\": true`, the address "
+        "of the file that we used (`original`) and the address that the page used "
+        "(`substitute_for`)." % (mains, hosts)))
+    lines.append("")
+    if not subs:
+        lines += ["No file is a substitute.", "", SUB_END]
+        return "\n".join(lines) + "\n"
+    lines += ["%d files:" % len(subs), "",
+              "| Path on this site | File that we used | Capture time |",
+              "| --- | --- | --- |"]
+    for rel, r in sorted(subs.items()):
+        lines.append("| `/%s` | [%s](%s) | %s |" % (
+            rel, r["_original"], file_entry(r)["wayback"], r["_ts"]))
+    lines += ["", SUB_END]
+    return "\n".join(lines) + "\n"
 
 
 def _key(url):
@@ -166,6 +262,47 @@ def main():
         del plan[rel]
         skip("file has the name of a folder")
 
+    # 1b. Substitute files from a sister site, for the files that the pages
+    # use and that the original hosts do not have.
+    subs = {}
+    sub_recs = substitute_records(site, sdir, sp)
+    if sub_recs:
+        limit = site["versions"]["max_versions"]
+        from wsk.versions import displayed
+        sources = []
+        for p in pages:
+            for v in displayed(p["versions"], limit):
+                src = os.path.join(site.path("captures"), v["capture"])
+                if os.path.isfile(src):
+                    with open(src, "rb") as fh:
+                        sources.append((fh.read(), v["original"]))
+        for (path, query), recs in queries.items():
+            r = sorted(recs, key=lambda r: r["_ts"])[-1]
+            with open(os.path.join(sdir, r["stored"]), "rb") as fh:
+                sources.append((fh.read(), r["_original"]))
+        # Scripts and style sheets can name more files (rollover images).
+        for rel, r in plan.items():
+            if rel.lower().endswith((".js", ".css")):
+                with open(os.path.join(sdir, r["stored"]), "rb") as fh:
+                    sources.append((fh.read(), r["_original"]))
+        wanted = used_paths(sp, sources)
+        for _round in range(2):
+            more = []
+            for apath in sorted(wanted):
+                rel = apath.lstrip("/")
+                if rel in plan or rel in subs or rel in page_files or rel in folders:
+                    continue
+                if apath in sub_recs:
+                    r = pick(sub_recs[apath], off["start"], off["end"])
+                    subs[rel] = r
+                    if rel.lower().endswith((".js", ".css")):
+                        with open(os.path.join(sdir, r["stored"]), "rb") as fh:
+                            more.append((fh.read(), "http://www.%s%s" % (
+                                sitepaths.norm_host(site["site"]["original_hosts"][0]), apath)))
+            if not more:
+                break
+            wanted = used_paths(sp, more)
+
     # 2. Query pages.
     qmap, qfiles = {}, {}
     for (path, query), recs in sorted(queries.items()):
@@ -227,6 +364,10 @@ def main():
     for group in (plan, qfiles, hfiles):
         for rel, r in group.items():
             files["/" + rel] = file_entry(r)
+    main_host = sitepaths.norm_host((site["site"]["original_hosts"] or [""])[0])
+    for rel, r in subs.items():
+        files["/" + rel] = dict(file_entry(r), substitute=True,
+                                substitute_for="http://www.%s/%s" % (main_host, rel))
     n_new = 0
     if not args.dry_run:
         for path in old:
@@ -234,7 +375,7 @@ def main():
                 f = os.path.join(static, path.lstrip("/"))
                 if os.path.isfile(f):
                     os.remove(f)
-        for group in (plan, qfiles, hfiles):
+        for group in (plan, qfiles, hfiles, subs):
             for rel, r in group.items():
                 dest = os.path.join(static, rel)
                 src = os.path.join(sdir, r["stored"])
@@ -253,8 +394,14 @@ def main():
                        "files": dict(sorted(files.items())),
                        "queries": qmap, "history_files": hist}, fh, indent=1, sort_keys=False)
             fh.write("\n")
-    print("place: %d files, %d query pages, %d files of old versions (%d written)%s"
-          % (len(plan), len(qfiles), len(hfiles), n_new, " (dry run)" if args.dry_run else ""))
+        if site["substitute"]["hosts"]:
+            md_path = os.path.join(site.dir, "MISSING.md")
+            md = open(md_path, encoding="utf-8").read() if os.path.isfile(md_path) else ""
+            with open(md_path, "w", encoding="utf-8") as fh:
+                fh.write(put_block(md, substitutes_block(site, subs), SUB_START, SUB_END))
+    print("place: %d files, %d query pages, %d files of old versions, %d substitute files "
+          "(%d written)%s" % (len(plan), len(qfiles), len(hfiles), len(subs), n_new,
+                              " (dry run)" if args.dry_run else ""))
     for why in sorted(skipped, key=lambda k: -skipped[k]):
         print("  skipped: %5d  %s" % (skipped[why], why))
 

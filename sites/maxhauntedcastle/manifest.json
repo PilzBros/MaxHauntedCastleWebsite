@@ -1,0 +1,302 @@
+{
+ "generator": "WaybackSiteKit place",
+ "note": "Files in static/ that the place tool wrote: original address, capture time and SHA-256. 'queries' maps a page and its query string to a file. 'history_files' maps the files of old versions.",
+ "files": {
+  "/1997/Diele.gif": {
+   "original": "http://www.tivola.de:80/Diele.gif",
+   "ts": "19970701221410",
+   "sha256": "55b144f906b07bc59f5a6e65c29da2e42bc092f782c7ced0c14f91669d32e5d1",
+   "wayback": "https://web.archive.org/web/19970701221410id_/http://www.tivola.de:80/Diele.gif"
+  },
+  "/1997/Dorf.gif": {
+   "original": "http://www.tivola.de:80/Dorf.gif",
+   "ts": "19970701221436",
+   "sha256": "e1178328b6c4c0ceb0c970f10d5e17472f426d29920ec306fb6292366b9f1b79",
+   "wayback": "https://web.archive.org/web/19970701221436id_/http://www.tivola.de:80/Dorf.gif"
+  },
+  "/1997/GESPENS.gif": {
+   "original": "http://www.tivola.de:80/GESPENS.gif",
+   "ts": "19970701221741",
+   "sha256": "e75031b74251d505b45a9dec3117011c12bb6ae51ae91ba9f054cd270c03955a",
+   "wayback": "https://web.archive.org/web/19970701221741id_/http://www.tivola.de:80/GESPENS.gif"
+  },
+  "/1997/Kamin.gif": {
+   "original": "http://www.tivola.de:80/Kamin.gif",
+   "ts": "19970701221817",
+   "sha256": "649feb7c22e6096ff1b9611ab88179122d6668b0adfe336b6c818c939f27d846",
+   "wayback": "https://web.archive.org/web/19970701221817id_/http://www.tivola.de:80/Kamin.gif"
+  },
+  "/1997/MaxGeheimbox.gif": {
+   "original": "http://www.tivola.de:80/MaxGeheimbox.gif",
+   "ts": "19970701222537",
+   "sha256": "426961e3bc3f2173cff2fe5cfa78dd75e7decc75f6b50355f5b6117f29b963d0",
+   "wayback": "https://web.archive.org/web/19970701222537id_/http://www.tivola.de:80/MaxGeheimbox.gif"
+  },
+  "/1997/Maxbox.gif": {
+   "original": "http://www.tivola.de:80/Maxbox.gif",
+   "ts": "19970701222625",
+   "sha256": "db9e762176f8324e63228e91f18525a3ebb359f18ace2f3f5b0d18fb9a65e215",
+   "wayback": "https://web.archive.org/web/19970701222625id_/http://www.tivola.de:80/Maxbox.gif"
+  },
+  "/1997/Maxgespenstbox.gif": {
+   "original": "http://www.tivola.de:80/Maxgespenstbox.gif",
+   "ts": "19970701222743",
+   "sha256": "48922fe7a2e7bd89942a91f768e2f2eadb5e5c03e2f8078629f42c0a6706f5ce",
+   "wayback": "https://web.archive.org/web/19970701222743id_/http://www.tivola.de:80/Maxgespenstbox.gif"
+  },
+  "/1997/Maxzim.gif": {
+   "original": "http://www.tivola.de:80/Maxzim.gif",
+   "ts": "19970701221517",
+   "sha256": "c252a1519f0570ed5b89610e1bd53fa64e919032971951fbccbe3536e4e4cb7f",
+   "wayback": "https://web.archive.org/web/19970701221517id_/http://www.tivola.de:80/Maxzim.gif"
+  },
+  "/1997/Schlo.gif": {
+   "original": "http://www.tivola.de:80/Schlo.gif",
+   "ts": "19970701221721",
+   "sha256": "9853ccc96fe850252b18ec59372b009d2512eb55a317653bda8b71854ee2fcb7",
+   "wayback": "https://web.archive.org/web/19970701221721id_/http://www.tivola.de:80/Schlo.gif"
+  },
+  "/1997/mm1.gif": {
+   "original": "http://www.tivola.de:80/mm1.gif",
+   "ts": "19970701221610",
+   "sha256": "3ccb61d378354d4215cd379e48461184586a2947e040d985dc8f3cadaef45e8e",
+   "wayback": "https://web.archive.org/web/19970701221610id_/http://www.tivola.de:80/mm1.gif"
+  },
+  "/1997/mm2.gif": {
+   "original": "http://www.tivola.de:80/mm2.gif",
+   "ts": "19970701221544",
+   "sha256": "17da1aef4be67c63a7163f3777b92b1da4cda330880314394bb81781ae7b9db4",
+   "wayback": "https://web.archive.org/web/19970701221544id_/http://www.tivola.de:80/mm2.gif"
+  },
+  "/1997/mm3.gif": {
+   "original": "http://www.tivola.de:80/mm3.gif",
+   "ts": "19970701221659",
+   "sha256": "17a0500ea676d20752afcc6e484746238c09761ced4a40ff6e2a819e4c793556",
+   "wayback": "https://web.archive.org/web/19970701221659id_/http://www.tivola.de:80/mm3.gif"
+  },
+  "/images/Kleider_Astro_bunt.gif": {
+   "original": "http://www.tivola.com:80/images/Kleider_Astro_bunt.gif",
+   "ts": "19980630022140",
+   "sha256": "2211ae8d4a38edc868ebf65c87f98f2cbbccadac1be3194962c02dccedc2f7ca",
+   "wayback": "https://web.archive.org/web/19980630022140id_/http://www.tivola.com:80/images/Kleider_Astro_bunt.gif"
+  },
+  "/images/Kleider_Astro_bunt_klein.gif": {
+   "original": "http://www.tivola.com:80/images/Kleider_Astro_bunt_klein.gif",
+   "ts": "19980630021553",
+   "sha256": "0f1e178c3c07351fc4d429872f868f0b15f4ad6630c172cd17f6bd22ba8e9362",
+   "wayback": "https://web.archive.org/web/19980630021553id_/http://www.tivola.com:80/images/Kleider_Astro_bunt_klein.gif"
+  },
+  "/images/Kleider_Astro_sw.gif": {
+   "original": "http://www.tivola.com:80/images/Kleider_Astro_sw.gif",
+   "ts": "19980630022157",
+   "sha256": "9d7e8c5749e44de244bd2590654a6c5ca0f1f1a0ca91f7c0f1eb8201e5ad8f9b",
+   "wayback": "https://web.archive.org/web/19980630022157id_/http://www.tivola.com:80/images/Kleider_Astro_sw.gif"
+  },
+  "/images/Kleider_Astro_sw_klein.gif": {
+   "original": "http://www.tivola.com:80/images/Kleider_Astro_sw_klein.gif",
+   "ts": "19980630021613",
+   "sha256": "de373536b2802a6feb5abaf235bae7485f85b5a539ae39f76063816346c9b75f",
+   "wayback": "https://web.archive.org/web/19980630021613id_/http://www.tivola.com:80/images/Kleider_Astro_sw_klein.gif"
+  },
+  "/images/Kleider_Spring_bunt.gif": {
+   "original": "http://www.tivola.com:80/images/Kleider_Spring_bunt.gif",
+   "ts": "19980630022211",
+   "sha256": "1efb153297ddc3968b09e7138a79bededca39f6ca2577bbaad477b9c1f470a6e",
+   "wayback": "https://web.archive.org/web/19980630022211id_/http://www.tivola.com:80/images/Kleider_Spring_bunt.gif"
+  },
+  "/images/Kleider_Spring_bunt_klein.gif": {
+   "original": "http://www.tivola.com:80/images/Kleider_Spring_bunt_klein.gif",
+   "ts": "19980630021634",
+   "sha256": "2f158c09661e6e2652e9df45725b381411529cb88be049aef331293ddf2fb195",
+   "wayback": "https://web.archive.org/web/19980630021634id_/http://www.tivola.com:80/images/Kleider_Spring_bunt_klein.gif"
+  },
+  "/images/Kleider_Spring_sw.gif": {
+   "original": "http://www.tivola.com:80/images/Kleider_Spring_sw.gif",
+   "ts": "19980630022219",
+   "sha256": "0a8bf09b65233ff29b694bd29e591b06d30593c98957268d9ba969f6d83391ac",
+   "wayback": "https://web.archive.org/web/19980630022219id_/http://www.tivola.com:80/images/Kleider_Spring_sw.gif"
+  },
+  "/images/Kleider_Spring_sw_klein.gif": {
+   "original": "http://www.tivola.com:80/images/Kleider_Spring_sw_klein.gif",
+   "ts": "19980630021646",
+   "sha256": "2699ad4e3ab471568bd2df076c0a69ae86b9cf8f01a16fbc165fc2211c2e6a2d",
+   "wayback": "https://web.archive.org/web/19980630021646id_/http://www.tivola.com:80/images/Kleider_Spring_sw_klein.gif"
+  },
+  "/images/Maus.gif": {
+   "original": "http://www.tivola.com:80/images/Maus.gif",
+   "ts": "19980630022125",
+   "sha256": "d28aa153a8fe196ec95cfd36c69aea45e900a8f4cc752f8f380d51f9691900dd",
+   "wayback": "https://web.archive.org/web/19980630022125id_/http://www.tivola.com:80/images/Maus.gif"
+  },
+  "/images/MaxMarie.gif": {
+   "original": "http://www.tivola.com:80/images/MaxMarie.gif",
+   "ts": "19980630022118",
+   "sha256": "1c48a079ff194dceaea29f3d7e6c2db263e048633e97380f9025cd38a2d28bbf",
+   "wayback": "https://web.archive.org/web/19980630022118id_/http://www.tivola.com:80/images/MaxMarie.gif"
+  },
+  "/images/MaxMarie2.gif": {
+   "original": "http://www.tivola.com:80/images/MaxMarie2.gif",
+   "ts": "19980630021525",
+   "sha256": "ebc2ff6b744ff3388e858d9b17463c68fcce72a3ccb07d4e6563d01138227348",
+   "wayback": "https://web.archive.org/web/19980630021525id_/http://www.tivola.com:80/images/MaxMarie2.gif"
+  },
+  "/images/MaxMarie_sw.gif": {
+   "original": "http://www.tivola.com:80/images/MaxMarie_sw.gif",
+   "ts": "19980630022132",
+   "sha256": "fe0303db5c8fb095d0e161adba58ae5d53721f80e8b55e15876f15481fe5e2d8",
+   "wayback": "https://web.archive.org/web/19980630022132id_/http://www.tivola.com:80/images/MaxMarie_sw.gif"
+  },
+  "/images/MaxMarie_sw2.gif": {
+   "original": "http://www.tivola.com:80/images/MaxMarie_sw2.gif",
+   "ts": "19980630021538",
+   "sha256": "7813379e844bc26d162145c96eca6e7c3d7a2c0061182a8c20363c8b13b13dc5",
+   "wayback": "https://web.archive.org/web/19980630021538id_/http://www.tivola.com:80/images/MaxMarie_sw2.gif"
+  },
+  "/images/P2_blind.gif": {
+   "original": "http://www.tivola.com:80/images/P2_blind.gif",
+   "ts": "19980630021758",
+   "sha256": "ab1b69efe3ca62135d2bcc25e76786c4ab0fd0399430dec6cc29062e86bbf950",
+   "wayback": "https://web.archive.org/web/19980630021758id_/http://www.tivola.com:80/images/P2_blind.gif"
+  },
+  "/images/Rakete_bunt.gif": {
+   "original": "http://www.tivola.com:80/images/Rakete_bunt.gif",
+   "ts": "19980630022149",
+   "sha256": "3f1560059dbdbc92b9338cdebf42291fa9b23ef75d44d293d342f90752eaa679",
+   "wayback": "https://web.archive.org/web/19980630022149id_/http://www.tivola.com:80/images/Rakete_bunt.gif"
+  },
+  "/images/Rakete_bunt_klein.gif": {
+   "original": "http://www.tivola.com:80/images/Rakete_bunt_klein.gif",
+   "ts": "19980630021600",
+   "sha256": "5c958a81a448b5b919d224663c13937ca9dfb5ea7639d5107bf15e3156440132",
+   "wayback": "https://web.archive.org/web/19980630021600id_/http://www.tivola.com:80/images/Rakete_bunt_klein.gif"
+  },
+  "/images/Rakete_sw.gif": {
+   "original": "http://www.tivola.com:80/images/Rakete_sw.gif",
+   "ts": "19980630022204",
+   "sha256": "50cd03f3f1b5951c28c2c88d26de5ce5c19e3e9463f2168212763232478fe7ca",
+   "wayback": "https://web.archive.org/web/19980630022204id_/http://www.tivola.com:80/images/Rakete_sw.gif"
+  },
+  "/images/Rakete_sw_klein.gif": {
+   "original": "http://www.tivola.com:80/images/Rakete_sw_klein.gif",
+   "ts": "19980630021620",
+   "sha256": "ee914f4d7e69d823284c4a26336cd15f43c0bd531ac97ffc2130e5c958c15fb2",
+   "wayback": "https://web.archive.org/web/19980630021620id_/http://www.tivola.com:80/images/Rakete_sw_klein.gif"
+  },
+  "/images/Specht.gif": {
+   "original": "http://www.tivola.com:80/images/Specht.gif",
+   "ts": "19980630021653",
+   "sha256": "99ea3b6a8abdb32d154920e3ed94f627f7b310d29543f1a6c56c6f757daf0945",
+   "wayback": "https://web.archive.org/web/19980630021653id_/http://www.tivola.com:80/images/Specht.gif"
+  },
+  "/images/box_Max1.gif": {
+   "original": "http://www.tivola.com:80/images/box_Max1.gif",
+   "ts": "19980630024325",
+   "sha256": "426961e3bc3f2173cff2fe5cfa78dd75e7decc75f6b50355f5b6117f29b963d0",
+   "wayback": "https://web.archive.org/web/19980630024325id_/http://www.tivola.com:80/images/box_Max1.gif"
+  },
+  "/images/box_Max1_E.gif": {
+   "original": "http://www.tivola.com:80/images/box_Max1_E.gif",
+   "ts": "19980630024023",
+   "sha256": "c309ef4ea23043733e00763a606ba0aed6537273840e39e6db7ead5da0b8fb9a",
+   "wayback": "https://web.archive.org/web/19980630024023id_/http://www.tivola.com:80/images/box_Max1_E.gif"
+  },
+  "/images/box_Max2.gif": {
+   "original": "http://www.tivola.com:80/images/box_Max2.gif",
+   "ts": "19980630024338",
+   "sha256": "db9e762176f8324e63228e91f18525a3ebb359f18ace2f3f5b0d18fb9a65e215",
+   "wayback": "https://web.archive.org/web/19980630024338id_/http://www.tivola.com:80/images/box_Max2.gif"
+  },
+  "/images/box_Max2_E.gif": {
+   "original": "http://www.tivola.com:80/images/box_Max2_E.gif",
+   "ts": "19980630024036",
+   "sha256": "d8e501706f4a62c218aadf47240ca85b7c591cde95e39cdb7851e74202103614",
+   "wayback": "https://web.archive.org/web/19980630024036id_/http://www.tivola.com:80/images/box_Max2_E.gif"
+  },
+  "/images/box_Max3.gif": {
+   "original": "http://www.tivola.com:80/images/box_Max3.gif",
+   "ts": "19980630024352",
+   "sha256": "48922fe7a2e7bd89942a91f768e2f2eadb5e5c03e2f8078629f42c0a6706f5ce",
+   "wayback": "https://web.archive.org/web/19980630024352id_/http://www.tivola.com:80/images/box_Max3.gif"
+  },
+  "/images/box_Max3_E.gif": {
+   "original": "http://www.tivola.com:80/images/box_Max3_E.gif",
+   "ts": "19980630024050",
+   "sha256": "edd0e20263ef8464095827f7d03906355ccf37bee26c40f6d196337440edb8e3",
+   "wayback": "https://web.archive.org/web/19980630024050id_/http://www.tivola.com:80/images/box_Max3_E.gif"
+  },
+  "/images/buttonrot.gif": {
+   "original": "http://www.tivola.com:80/images/buttonrot.gif",
+   "ts": "19980630022232",
+   "sha256": "87657dc231ca77ccf6c62650aa0b293e44b72f4f1ddcc6f5467be49040db58ea",
+   "wayback": "https://web.archive.org/web/19980630022232id_/http://www.tivola.com:80/images/buttonrot.gif"
+  },
+  "/images/linie_lang.gif": {
+   "original": "http://www.tivola.com:80/images/linie_lang.gif",
+   "ts": "19980630021956",
+   "sha256": "9a34eba36b92abb140203f04d4b43f8971718bda1540eed1ea7ffec7adbf3fd8",
+   "wayback": "https://web.archive.org/web/19980630021956id_/http://www.tivola.com:80/images/linie_lang.gif"
+  },
+  "/images/scr_Diele.gif": {
+   "original": "http://www.tivola.com:80/images/scr_Diele.gif",
+   "ts": "19980630024557",
+   "sha256": "55b144f906b07bc59f5a6e65c29da2e42bc092f782c7ced0c14f91669d32e5d1",
+   "wayback": "https://web.archive.org/web/19980630024557id_/http://www.tivola.com:80/images/scr_Diele.gif"
+  },
+  "/images/scr_Dorf.gif": {
+   "original": "http://www.tivola.com:80/images/scr_Dorf.gif",
+   "ts": "19980630024604",
+   "sha256": "e1178328b6c4c0ceb0c970f10d5e17472f426d29920ec306fb6292366b9f1b79",
+   "wayback": "https://web.archive.org/web/19980630024604id_/http://www.tivola.com:80/images/scr_Dorf.gif"
+  },
+  "/images/scr_Gespenster.gif": {
+   "original": "http://www.tivola.com:80/images/scr_Gespenster.gif",
+   "ts": "19980630024647",
+   "sha256": "e75031b74251d505b45a9dec3117011c12bb6ae51ae91ba9f054cd270c03955a",
+   "wayback": "https://web.archive.org/web/19980630024647id_/http://www.tivola.com:80/images/scr_Gespenster.gif"
+  },
+  "/images/scr_Kamin.gif": {
+   "original": "http://www.tivola.com:80/images/scr_Kamin.gif",
+   "ts": "19980630024654",
+   "sha256": "649feb7c22e6096ff1b9611ab88179122d6668b0adfe336b6c818c939f27d846",
+   "wayback": "https://web.archive.org/web/19980630024654id_/http://www.tivola.com:80/images/scr_Kamin.gif"
+  },
+  "/images/scr_Maxzim.gif": {
+   "original": "http://www.tivola.com:80/images/scr_Maxzim.gif",
+   "ts": "19980630024611",
+   "sha256": "c252a1519f0570ed5b89610e1bd53fa64e919032971951fbccbe3536e4e4cb7f",
+   "wayback": "https://web.archive.org/web/19980630024611id_/http://www.tivola.com:80/images/scr_Maxzim.gif"
+  },
+  "/images/scr_Schlo.gif": {
+   "original": "http://www.tivola.com:80/images/scr_Schlo.gif",
+   "ts": "19980630024640",
+   "sha256": "9853ccc96fe850252b18ec59372b009d2512eb55a317653bda8b71854ee2fcb7",
+   "wayback": "https://web.archive.org/web/19980630024640id_/http://www.tivola.com:80/images/scr_Schlo.gif"
+  },
+  "/images/scr_mm1.gif": {
+   "original": "http://www.tivola.com:80/images/scr_mm1.gif",
+   "ts": "19980630024625",
+   "sha256": "3ccb61d378354d4215cd379e48461184586a2947e040d985dc8f3cadaef45e8e",
+   "wayback": "https://web.archive.org/web/19980630024625id_/http://www.tivola.com:80/images/scr_mm1.gif"
+  },
+  "/images/scr_mm2.gif": {
+   "original": "http://www.tivola.com:80/images/scr_mm2.gif",
+   "ts": "19980630024618",
+   "sha256": "17da1aef4be67c63a7163f3777b92b1da4cda330880314394bb81781ae7b9db4",
+   "wayback": "https://web.archive.org/web/19980630024618id_/http://www.tivola.com:80/images/scr_mm2.gif"
+  },
+  "/images/scr_mm3.gif": {
+   "original": "http://www.tivola.com:80/images/scr_mm3.gif",
+   "ts": "19980630024632",
+   "sha256": "17a0500ea676d20752afcc6e484746238c09761ced4a40ff6e2a819e4c793556",
+   "wayback": "https://web.archive.org/web/19980630024632id_/http://www.tivola.com:80/images/scr_mm3.gif"
+  },
+  "/images/sprachen.gif": {
+   "original": "http://www.tivola.com:80/images/sprachen.gif",
+   "ts": "19980630022515",
+   "sha256": "debea3fb80de135e502ef54de33c0e97d58a2077e9c400aa7d4b45c4819a4dae",
+   "wayback": "https://web.archive.org/web/19980630022515id_/http://www.tivola.com:80/images/sprachen.gif"
+  }
+ },
+ "queries": {},
+ "history_files": {}
+}

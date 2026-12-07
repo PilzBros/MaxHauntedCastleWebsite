@@ -7,7 +7,9 @@ id = "maxhauntedcastle"
 name = "Max and the Haunted Castle Archive"               # site name for search engines
 game = "Max and the Haunted Castle"                       # game name in the banner and the JSON-LD
 host = "maxhauntedcastle.pilzbros.com"                       # our host
-original_hosts = ["tivola.com", "tivola.de"]
+original_hosts = ["tivola.com"]
+# The 1997 German pages of tivola.de are in the folder /1997/.
+host_prefix = { "tivola.de" = "/1997" }
 language = "en"
 hugo = true                           # false: copy static/ only, no Hugo
 case_insensitive = false              # true: the old server ignored the case of paths (IIS); use lowercase paths
@@ -17,8 +19,10 @@ origin = ""                           # for Wayback links, for example "http://w
 [official]
 # The time when the site was official. Captures outside these dates are not
 # used as page versions (for example parked or spam pages after the domain lapsed).
-start = "1990-01-01"
-end = "2099-12-31"
+# tivola.de had the Max pages in 1997, and tivola.com had them in 1998. In 1999
+# the catalog changed and the Max pages were not on the hosts again.
+start = "1997-01-01"
+end = "1998-12-31"
 
 [paths]
 versions = "versions.json"
@@ -27,68 +31,82 @@ known_missing = "known_missing.txt"
 public = "public"
 
 [rights]
-holder = ""                           # for example "Electronic Arts Inc."
-companies = []                        # companies that do not host or endorse the site
-wayback = ""                          # Wayback link in the banner (default: the main original host)
+holder = "Tivola Verlag GmbH & Co. KG"
+companies = ["Tivola"]
+wayback = "https://web.archive.org/web/1998/http://www.tivola.com:80/prod_max3_a.html"
 
 [theme]
-# Colours, font and width of the banner and the PAGE HISTORY bar.
-# Take them from the old site.
-header_bg = "#333333"
-header_fg = "#FFFFFF"
-body_bg = "#FFFFF0"
+# Colours of the 1998 Tivola catalog: orange menu frame, light orange pages,
+# dark red and dark blue links.
+header_bg = "#FE9A17"
+header_fg = "#171A43"
+body_bg = "#FFD59B"
 body_fg = "#000000"
-link = "#003399"
-accent = "#AA0000"                    # older-version state and year titles
-old_bg = "#FFF1C9"                    # background of the bar on an older version
+link = "#90000C"
+accent = "#9C0000"
+old_bg = "#FFEA00"
+old_fg = "#FFFFFF"                    # text of the OLDER VERSION label on the accent colour
+strong = "#9C0000"                    # bold text of the PAGE HISTORY bar
+off_bg = "#F9B82F"
 font = "Arial,Helvetica,sans-serif"
 font_size = "8pt"
-width = "764px"
+width = "100%"
 
 [banner]
-label = ""                            # default: UNOFFICIAL ARCHIVE — NOT AN <first company> WEBSITE
-era = ""                              # for example "1999 to 2003"
-text = ""                             # full text in HTML; empty = the kit text
+label = "UNOFFICIAL ARCHIVE &mdash; NOT A TIVOLA WEBSITE"
+era = "1998"
+# The game did not have its own website, so the kit text ("the official website
+# for ...") is not correct here. {wayback_link} is the Wayback link of the page's
+# host (see [[banner.sections]]).
+text = "This site is an unofficial fan recreation of the <i>Max</i> pages in the catalog of Tivola, from <b>tivola.com</b> (1998) and <b>tivola.de</b> (1997). We rebuilt them from captures in the {wayback_link}. Tivola does not host or endorse this site. Order forms and downloads do not work. <i>Max and the Haunted Castle</i> and the original site content are &copy; Tivola Verlag GmbH &amp; Co. KG."
+
+[[banner.sections]]
+prefix = "/1997/"
+host = "tivola.de"
+era = "1997"
+wayback = "https://web.archive.org/web/1997/http://www.tivola.de:80/schlo.html"
 
 [seo]
-site_name = ""                        # default: [site] name
+site_name = "Max and the Haunted Castle Archive"
 title_suffix = " | Max and the Haunted Castle Archive"
-image = ""                            # share image, for example "/images/share.png"
-home_description = ""
-default_description = ""
+image = "/share.png"
+home_description = "An unofficial archive of the Tivola catalog pages for Max and the Haunted Castle and the other Max games, from 1997 and 1998, rebuilt from Internet Archive captures."
+default_description = "A page about the Max games from the Tivola catalog of 1997 and 1998, rebuilt from Internet Archive captures."
 noindex = ["404.html"]
 
 [seo.game]
 name = "Max and the Haunted Castle"
-platform = "PC"
+platform = "Windows, Mac OS"
 date_published = ""
-developer = ""
-publisher = ""
+developer = "Tivola"
+publisher = "Tivola"
 
-# [[seo.descriptions]]                # first match gives the description
-# prefix = "news/"
-# text = "News page from the Max and the Haunted Castle website, from the Internet Archive."
+[[seo.descriptions]]
+prefix = "1997/"
+text = "A German page about the Max games from the 1997 Tivola website, rebuilt from Internet Archive captures."
 
-# [[seo.languages]]                   # hreflang between language folders
-# prefix = ""
-# lang = "en"
-# default = true
+[[seo.descriptions]]
+prefix = "basteln"
+text = "A Max and Marie page to print and colour, from the 1998 Tivola website, rebuilt from Internet Archive captures."
 
 [versions]
 max_versions = 50
 volatile = []                         # regex of text that changes on each visit (session codes)
 not_real_titles = []                  # title text of captures that are not real pages
 not_real_text = []                    # page text of captures that are not real pages
-min_text_chars = 200
+# Many pages are frame sets or screenshot pages with almost no text.
+min_text_chars = 0
 redirects_are_pages = true             # false: a page that only redirects at once (refresh of 0 seconds) is not a version
 exclude = []                          # path prefixes with no history (forums)
 index_to_dir = "if-page"              # "always": dir/index.html and dir/default.asp are the page dir/, also when dir/ has no capture
 
 [placeholders]
-enabled = false                       # true: a box with the alt text for each image that was not archived
+enabled = true                        # the 1997 and 1998 crawls did not keep all images
 fill = ""                             # default: [theme] body_bg
 border = ""                           # default: [theme] accent
 text = ""                             # default: [theme] body_fg
+# P2.gif was the blank spacer image of the 1997 pages. It was not archived.
+spacers = ["P2.gif", "P2_blind.gif"]
 
 [flash]
 ruffle_url = "https://unpkg.com/@ruffle-rs/ruffle"
@@ -100,11 +118,33 @@ wayback_hosts = []                    # links to files on these hosts go to thei
 enabled = true
 
 [contents]
-enabled = false                       # true: make a page with a link to each recovered page
+enabled = true                        # the menu frames of the catalog are not part of this site
 path = "/contents/"
 banner_link = true                    # buttons HOME and ALL PAGES in the archive notice
-sections = []                         # headings for folders, for example [["/gallery/", "Galleries"]]
-labels = {}                           # names for pages with an unclear old title
+sections = [
+  ["/1997/", "tivola.de, 1997 (German pages, some English press pages)"],
+  ["/", "tivola.com, 1998 (German and English pages)"],
+]
+intro = "The old catalog opened these pages in frames, with a menu of all Tivola products. That menu is not part of this archive. Thus, you can open the Max pages here."
+
+
+[contents.labels]
+# Names for the 1997 pages. Their old titles are "Untitled Document" and "sabine".
+"/1997/max1.html" = "Max und Marie gehen einkaufen: Pressestimmen (1997)"
+"/1997/max1a.html" = "Max and Marie Go Shopping: press quotes (English, 1997)"
+"/1997/max2.html" = "Max und die Geheimformel: Pressestimmen (1997)"
+"/1997/max2a.html" = "Max and the Secret Formula: press quotes (English, 1997)"
+"/1997/max3.html" = "Max und das Schlossgespenst: Pressestimmen (1997)"
+"/1997/max3a.html" = "Max and the Haunted Castle: press quotes (English, 1997)"
+"/1997/maxg.html" = "Max und Marie gehen einkaufen: Produktseite (1997)"
+"/1997/maxm.html" = "Max und die Geheimformel: Produktseite (1997)"
+"/1997/schlo.html" = "Max und das Schlossgespenst: Produktseite (1997)"
+"/1997/scrmg.html" = "Max und die Geheimformel: Screenshots (1997)"
+"/1997/scrmga.html" = "Max and the Secret Formula: screenshots (English, 1997)"
+"/1997/scrmm.html" = "Max und Marie gehen einkaufen: Screenshots (1997)"
+"/1997/scrmma.html" = "Max and Marie Go Shopping: screenshots (English, 1997)"
+"/1997/scrmsg.html" = "Max und das Schlossgespenst: Screenshots (1997)"
+"/1997/scrmsga.html" = "Max and the Haunted Castle: screenshots (English, 1997)"
 
 [checks]
 max_files = 19000
@@ -114,8 +154,14 @@ issue_ref_patterns = []
 dynamic = ["/cgi-bin/", "/servlet/", "/servlets/"]   # path parts of server programs (forms, chat, search)
 
 [download]
-scope = ["tivola.com", "tivola.de"]
-match_type = "domain"
-# Only the Max pages of the Tivola catalog belong to this site. The rest of
-# tivola.com and tivola.de is not in scope.
-exclude = ['(?i)^https?://(www\.)?tivola\.(com|de)(:80)?/(?!(frame_maxserie|frame_willy|prod_max|prod_willy|prs_max|scr_max|scr_willy|basteln|rubrik_kinder|prm_archiv_kinder|frame_nav_prod|menueleiste|frame_produkte|index\.htm|max|schlo|scrm|home2|p0|p1|proallg|kindgea|\?|$))']
+# Only the Max pages of the Tivola catalog belong to this site. The cdx/
+# folder has the full index of both hosts. The requisites tool finds the
+# images that these pages use from other paths.
+scope = [
+  "tivola.com/prod_max", "tivola.com/prs_max", "tivola.com/scr_max",
+  "tivola.com/basteln", "tivola.com/xmas_kleider",
+  "tivola.de/max1", "tivola.de/max2", "tivola.de/max3", "tivola.de/maxg.html", "tivola.de/maxm.html",
+  "tivola.de/schlo.html", "tivola.de/scrmg", "tivola.de/scrmm", "tivola.de/scrmsg",
+]
+match_type = "domain"                 # for a scope entry with only a host (cdx --scope tivola.com)
+exclude = []
