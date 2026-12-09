@@ -58,7 +58,7 @@ def entries(site):
     for page in versions.load_pages(site):
         if not page.get("versions"):
             continue
-        latest = page["versions"][-1]
+        latest = versions.main_version(site, page)
         out[page["page"]] = (page["page"], latest.get("original", ""), len(page["versions"]))
     man = os.path.join(site.dir, "manifest.json")
     if os.path.isfile(man):
@@ -123,7 +123,9 @@ def build(site):
                         % (html.escape(path), html.escape(name), html.escape(meta)))
         rows.append("</ul>")
     total = sum(len(v) for v in groups.values())
-    history = '<a href="/history/">page history</a>' if site["versions"]["history_index"] else "page history"
+    history = ('<a href="/history/">page history</a>'
+               if site["versions"]["history_index"] and site["versions"].get("history", True)
+               else "page history")
     return """<!DOCTYPE html>
 <html lang="%(lang)s">
 <head>

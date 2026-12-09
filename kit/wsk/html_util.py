@@ -18,6 +18,33 @@ NOINDEX_RE = re.compile(r'<meta[^>]+name=["\']robots["\'][^>]+noindex', re.IGNOR
 MONTHS = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split()
 
 
+FRAMESET_RE = re.compile(r"<frameset\b", re.IGNORECASE)
+CONTENT_AFTER_HEAD_RE = re.compile(r"\S", re.IGNORECASE)
+
+
+def body_start(text):
+    """The position where the body content starts: directly after <body>.
+
+    Some old pages have no <body> tag. A script writes it, for example
+    "<script>writeBody();</script>" after </head>. A browser starts the body at
+    the first content after </head>. Thus, when there is no <body>, the position
+    is directly after </head>, if the page has content after it. A frame set
+    has no body, so it gets None. A page with no content after </head> (for
+    example a redirect page) also gets None."""
+    m = BODY_RE.search(text)
+    if m:
+        return m.end()
+    if FRAMESET_RE.search(text):
+        return None
+    h = HEAD_CLOSE_RE.search(text)
+    if not h:
+        return None
+    rest = re.sub(r"</html>|<!--.*?-->", "", text[h.end():], flags=re.IGNORECASE | re.DOTALL)
+    if not CONTENT_AFTER_HEAD_RE.search(rest):
+        return None
+    return h.end()
+
+
 def block_re(name):
     """The pattern of a block that a build step added, so that a new run
     replaces the block and does not add a second one."""
@@ -109,6 +136,28 @@ def page_url(base_url, rel):
     else:
         path = "/" + rel
     return base_url.rstrip("/") + path
+
+
+def served_path(path):
+    """The address that Cloudflare Pages serves a page at with a 200.
+    Pages answers "/a/b.html" with a 308 redirect to "/a/b", and
+    "/a/index.html" with a 308 redirect to "/a/". Other names (.htm, .asp,
+    query pages) are served as they are. Only the path part changes."""
+    path, sep, rest = path.partition("?")
+    head, hsep, frag = path.partition("#")
+    if hsep:
+        path, rest, sep = head, frag, "#"
+    if path.endswith("/index.html"):
+        path = path[: -len("index.html")]
+    elif path.endswith(".html") and not path.endswith("/.html"):
+        path = path[: -len(".html")]
+    return path + sep + rest
+
+
+def served_url(base_url, rel):
+    """The full address that search engines and visitors get with a 200: the
+    sitemap, canonical, og:url, hreflang and JSON-LD use this one."""
+    return served_path(page_url(base_url, rel))
 
 
 def nice_date(ts):

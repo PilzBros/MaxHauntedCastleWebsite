@@ -6,7 +6,10 @@ give the same path to the same original address.
 Rules:
   - An address belongs to the site when its host is one of [site]
     original_hosts (or a key of [site] host_prefix), when it is in
-    [download] scope, and when no [download] exclude pattern matches it.
+    [download] scope, and when no [download] exclude or store_only pattern
+    matches it. The download tool skips only the exclude patterns, so the
+    raw store still gets the store_only addresses (for example a second
+    address form of the same pages).
     When [download] scope is empty, all paths of the original hosts belong
     to the site.
   - The path is the URL path, unquoted. [site] host_prefix puts the pages of
@@ -71,7 +74,7 @@ class SitePaths:
         for sc in d["scope"]:
             h, _, p = sc.partition("/")
             self.scopes.append((norm_host(h), ("/" + p) if p else ""))
-        self.exclude = [re.compile(x) for x in d["exclude"]]
+        self.exclude = [re.compile(x) for x in d["exclude"] + d.get("store_only", [])]
         self.moved = {norm_host(h) for h in s.get("moved_hosts", [])}
         # (lowercase scope path, host) of the other hosts at the root.
         self.path_hosts = sorted(

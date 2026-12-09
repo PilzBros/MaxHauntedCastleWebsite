@@ -13,7 +13,8 @@ A capture is real when all of these are true:
     text does not have a text from [versions] not_real_text (maintenance,
     login, error, parked and spam pages);
   - the page has at least [versions] min_text_chars characters of visible text,
-    or it is a frame set or a redirect page (<meta http-equiv="refresh">).
+    or it is a frame set, a redirect page (<meta http-equiv="refresh">) or a
+    page with a Flash movie.
     With [versions] redirects_are_pages = false, a page that only sends the
     browser on at once (refresh of 0 seconds, almost no text) is not real.
     When all captures of a page in the official dates are short (a menu in a
@@ -29,6 +30,8 @@ Pages:
   - "dir/index.php", "dir/index.html", "dir/default.asp" and the like are the
     same page as "dir/" when "dir/" is a page. With [versions] index_to_dir =
     "always", they are the same page as "dir/" also when "dir/" has no capture;
+  - "dir" with no slash is the same page as "dir/" (or as "dir/index.html")
+    when the folder "dir/" has pages;
   - [versions] aliases maps other paths to a page ({"/index.php" = "/"});
   - [versions] exclude lists path prefixes that get no history (forums);
   - addresses with a query string get no history. When all the parameters of
@@ -64,6 +67,9 @@ INDEX_RE = sitepaths.INDEX_RE
 # but it is a real page of the site.
 FRAME_RE = re.compile(rb"<frameset\b", re.IGNORECASE)
 REFRESH_RE = re.compile(rb"<meta[^>]+http-equiv\s*=\s*[\"']?refresh", re.IGNORECASE)
+# A page with a Flash movie (<embed src="x.swf">, <param name="movie" value="x.swf">)
+# also has little text: the text is in the movie.
+FLASH_RE = re.compile(rb"""<(?:embed|param)\b[^>]*\.swf\b""", re.IGNORECASE)
 # A refresh of 0 seconds: the page only sends the browser on at once.
 REFRESH_NOW_RE = re.compile(
     rb"""<meta[^>]+http-equiv\s*=\s*["']?refresh["']?[^>]+content\s*=\s*["']?\s*0(?:\.0*)?\s*[;,]""",
@@ -110,6 +116,7 @@ def is_real(site, data, ts, vol, allow_short=False):
         return False, "outside official dates"
     head = data[:4000].lower()
     frame_or_redirect = bool(FRAME_RE.search(data[:20000]) or REFRESH_RE.search(head))
+    flash = bool(FLASH_RE.search(data[:50000]))
     if b"<html" not in head and b"<body" not in data[:20000].lower() and b"<head" not in head \
             and not frame_or_redirect:
         return False, "not HTML"
@@ -124,7 +131,7 @@ def is_real(site, data, ts, vol, allow_short=False):
             return False, "text: " + t
     if not cfg.get("redirects_are_pages", True) and is_redirect(data, text):
         return False, "redirect (meta refresh)"
-    if len(text) < cfg["min_text_chars"] and not frame_or_redirect and not allow_short:
+    if len(text) < cfg["min_text_chars"] and not frame_or_redirect and not flash and not allow_short:
         return False, "too little text"
     return True, text
 
@@ -186,12 +193,32 @@ def main():
         caps.setdefault(path, {})[rec["stored"]] = rec
 
     pages = set(caps)
+    # Folders that have pages in them, and the index page of each folder.
+    folders, index_page = set(), {}
+    for p in pages:
+        parts = p.split("/")[1:-1]
+        for i in range(len(parts)):
+            folders.add("/" + "/".join(parts[:i + 1]) + "/")
+        m = INDEX_RE.match(p)
+        if m:
+            index_page.setdefault(m.group(1), p)
+
     def group(path):
         if path in aliases:
             return aliases[path]
         m = INDEX_RE.match(path)
         if m and (index_always or m.group(1) in pages):
             return m.group(1)
+        if not path.endswith("/") and (path + "/" in pages or path + "/" in folders):
+            # "dir" with no slash is the page "dir/" (or its index page). The
+            # server sent the same page, and a file "dir" cannot be next to
+            # the folder "dir/".
+            folder = path + "/"
+            if folder in pages:
+                return folder
+            if folder in index_page:
+                return group(index_page[folder])
+            return folder
         return path
 
     # Count all captures in the index (also the identical ones) for each page.
@@ -208,6 +235,7 @@ def main():
             groups.setdefault(group(path), []).append((rec["timestamp"], path, rec))
 
     cap_root = site.path("captures")
+    history = bool(site["versions"].get("history", True))
     index, n_copied = [], 0
     n_short = 0
     for key in sorted(groups):
@@ -219,7 +247,7 @@ def main():
                 data = fh.read()
             ok, text = is_real(site, data, ts, vol)
             if not ok:
-                why[(ts, path)] = text
+                why[rec["stored"]] = text      # one entry for each store record
         # A page that has only short captures (a menu in a frame, a small
         # window) uses its short captures. Other reasons still apply.
         inside = [w for w in why.values() if w != "outside official dates"]
@@ -250,7 +278,9 @@ def main():
         entries = []
         for n, v in enumerate(versions):
             dest = os.path.join(cap_root, v["capture"])
-            if not os.path.isfile(dest):
+            # With [versions] history = false, captures/ has only the latest
+            # capture of each page. The archive_versions tool packs the others.
+            if (history or n == len(versions) - 1) and not os.path.isfile(dest):
                 os.makedirs(os.path.dirname(dest), exist_ok=True)
                 shutil.copyfile(v["src"], dest)
                 n_copied += 1
@@ -258,7 +288,10 @@ def main():
                             "url": v["url"], "original": v["original"], "wayback": v["wayback"],
                             "capture": v["capture"], "sha256": v["sha256"],
                             "text_changed": n == 0 or versions[n - 1]["text"] != v["text"]})
-        members = sorted({p for p in pages if group(p) == key} | {key})
+        # "dir" with no slash gets no file of its own: a file "dir" cannot be
+        # next to the folder "dir/", and Cloudflare Pages sends "dir" to "dir/".
+        members = sorted({p for p in pages if group(p) == key
+                          and not (not p.endswith("/") and p + "/" in folders)} | {key})
         index.append({"page": key, "slug": s, "urls": members,
                       "captures": all_counts.get(key, len(entries)), "versions": entries})
 
@@ -277,7 +310,7 @@ def main():
         print("  not real: %5d  %s" % (rejected[why], why))
     if args.prune:
         used = {os.path.normpath(os.path.join(cap_root, v["capture"]))
-                for p in index for v in p["versions"]}
+                for p in index for v in (p["versions"] if history else p["versions"][-1:])}
         removed = 0
         for root, _dirs, files in os.walk(cap_root, topdown=False):
             for name in files:

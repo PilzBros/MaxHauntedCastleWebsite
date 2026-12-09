@@ -81,6 +81,7 @@ DEFAULTS = {
     },
     "versions": {
         "max_versions": 50,
+        "history": True,
         "volatile": [],
         "not_real_titles": [],
         "not_real_text": [],
@@ -89,14 +90,19 @@ DEFAULTS = {
         "history_index": True,
         "index_to_dir": "if-page",
         "query_pages": [],
+        "show": {},
     },
     "placeholders": {"enabled": False, "flash": False, "fill": "", "border": "", "text": "",
-                     "spacers": []},
+                     "spacers": [], "menus": {}},
     "flash": {
         "ruffle_url": "https://unpkg.com/@ruffle-rs/ruffle",
+        "autoplay": "auto",
+        "unmute_overlay": "visible",
     },
-    "localize": {"wayback_hosts": []},
-    "frames": {"enabled": True, "height": 26},
+    "localize": {"wayback_hosts": [], "popups": "keep"},
+    "frames": {"enabled": True, "height": 26, "fill": "#000000", "fixed": []},
+    "charset": {"default": "cp1252", "prefixes": {}},
+    "compat": [],
     "crosslinks": {"enabled": True, "live": []},
     "contents": {"enabled": False, "path": "/contents/", "banner_link": True,
                  "sections": [], "labels": {}, "intro": ""},
@@ -113,6 +119,7 @@ DEFAULTS = {
         "scope": [],
         "match_type": "domain",
         "exclude": [],
+        "store_only": [],
     },
 }
 
@@ -168,9 +175,15 @@ class Site:
 
     @property
     def base_url(self):
-        env = os.environ.get("SITE_URL")
-        if env:
+        env = (os.environ.get("SITE_URL") or "").strip()
+        if env.lower().startswith(("http://", "https://")):
             return env.rstrip("/")
+        if env:
+            # A value that is not an address (for example a build platform
+            # that sets SITE_URL for its own use) would make each link of the
+            # site relative to that value, and the link check would fail.
+            print("warning: SITE_URL=%r is not an http:// or https:// address; "
+                  "the build uses [site] host from site.toml" % env, file=sys.stderr)
         host = self.cfg["site"]["host"]
         return ("https://" + host) if host else "http://localhost"
 
