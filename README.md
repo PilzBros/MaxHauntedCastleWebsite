@@ -11,7 +11,6 @@ Tivola does not host or endorse this site. *Max* and the original site content a
 ## Contents
 
 ```
-.commit-identity            the allowed commit author
 kit/                        pinned copy of WaybackSiteKit (do not edit)
 social-preview.png          the 1280x640 repo picture, from the art of the site
 sites/
@@ -87,7 +86,7 @@ GitHub has no API for the repo picture. To set it, upload `social-preview.png` o
 
 ## Commits
 
-Each commit must have the author and the committer in `.commit-identity`. The kit hook checks this. Install the hook one time in each clone:
+The kit hook checks each commit message. Install the hook one time in each clone:
 
 ```bash
 bash kit/install_hooks.sh
